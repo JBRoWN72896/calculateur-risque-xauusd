@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Calculateur de Risque XAUUSD — RaiseFX</title>
+<title>Calculateur de Risque Multi-Actifs — RaiseFX</title>
 <style>
   :root{
     --bg:#0E1013;
@@ -11,22 +11,19 @@
     --panel2:#1D2129;
     --line:#2A2F3A;
     --gold:#E8B84B;
-    --gold-dim:#8A6E2F;
     --txt:#EDEAE2;
     --muted:#8B909C;
     --green:#3DD68C;
     --red:#F0564A;
     --orange:#F0A24A;
+    --blue:#5B9DF0;
     --radius:14px;
   }
   *{box-sizing:border-box;margin:0;padding:0}
-  html{-webkit-text-size-adjust:100%}
   body{
-    background:var(--bg);
-    color:var(--txt);
+    background:var(--bg);color:var(--txt);
     font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
-    min-height:100vh;
-    padding:16px 14px 40px;
+    min-height:100vh;padding:16px 14px 40px;
   }
   .wrap{max-width:560px;margin:0 auto}
 
@@ -40,60 +37,33 @@
   header h1{font-size:19px;font-weight:700;letter-spacing:.2px}
   header p{font-size:12px;color:var(--muted);margin-top:2px}
 
-  .card{
-    background:var(--panel);
-    border:1px solid var(--line);
-    border-radius:var(--radius);
-    padding:16px;
-    margin-bottom:14px;
-  }
-  .card h2{
-    font-size:11px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;
-    color:var(--gold);margin-bottom:14px;
-  }
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin-bottom:14px}
+  .card h2{font-size:11px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:var(--gold);margin-bottom:14px;display:flex;align-items:center;justify-content:space-between}
 
   .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
   .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
   .field label{display:block;font-size:12px;color:var(--muted);margin-bottom:5px}
-  .field input{
-    width:100%;
-    background:var(--panel2);
-    border:1px solid var(--line);
-    border-radius:10px;
-    color:var(--txt);
-    font-size:17px;font-weight:600;
-    padding:11px 12px;
-    outline:none;
-    font-variant-numeric:tabular-nums;
+  .field input,.field select{
+    width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:10px;
+    color:var(--txt);font-size:17px;font-weight:600;padding:11px 12px;outline:none;
+    font-variant-numeric:tabular-nums;appearance:none;-webkit-appearance:none;
   }
-  .field input:focus{border-color:var(--gold)}
+  .field select{font-size:15px;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='9'><path d='M1 1l6 6 6-6' stroke='%238B909C' stroke-width='2' fill='none'/></svg>");background-repeat:no-repeat;background-position:right 14px center;padding-right:34px}
+  .field input:focus,.field select:focus{border-color:var(--gold)}
   .field .unit{font-size:11px;color:var(--muted);margin-left:4px;font-weight:400}
+  input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+  input[type=number]{-moz-appearance:textfield}
 
-  /* Toggle BUY/SELL */
   .toggle{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:4px}
-  .toggle button{
-    border:none;border-radius:8px;padding:10px 0;font-size:14px;font-weight:700;
-    background:transparent;color:var(--muted);cursor:pointer;transition:all .15s;
-  }
+  .toggle button{border:none;border-radius:8px;padding:10px 0;font-size:14px;font-weight:700;background:transparent;color:var(--muted);cursor:pointer;transition:all .15s}
   .toggle button.buy.active{background:rgba(61,214,140,.15);color:var(--green)}
   .toggle button.sell.active{background:rgba(240,86,74,.15);color:var(--red)}
 
-  /* Risk quick buttons */
   .chips{display:flex;gap:6px;margin-top:8px}
-  .chips button{
-    flex:1;border:1px solid var(--line);background:var(--panel2);color:var(--muted);
-    border-radius:8px;padding:7px 0;font-size:13px;font-weight:600;cursor:pointer;
-  }
+  .chips button{flex:1;border:1px solid var(--line);background:var(--panel2);color:var(--muted);border-radius:8px;padding:7px 0;font-size:13px;font-weight:600;cursor:pointer}
   .chips button.active{border-color:var(--gold);color:var(--gold);background:rgba(232,184,75,.08)}
 
-  /* Verdict */
-  .verdict{
-    border-radius:var(--radius);
-    padding:18px 16px;
-    margin-bottom:14px;
-    border:1px solid var(--line);
-    text-align:center;
-  }
+  .verdict{border-radius:var(--radius);padding:18px 16px;margin-bottom:14px;border:1px solid var(--line);text-align:center}
   .verdict.ok{background:linear-gradient(180deg,rgba(61,214,140,.12),rgba(61,214,140,.03));border-color:rgba(61,214,140,.4)}
   .verdict.warn{background:linear-gradient(180deg,rgba(240,162,74,.12),rgba(240,162,74,.03));border-color:rgba(240,162,74,.4)}
   .verdict.danger{background:linear-gradient(180deg,rgba(240,86,74,.14),rgba(240,86,74,.03));border-color:rgba(240,86,74,.45)}
@@ -104,32 +74,26 @@
   .verdict .pct{font-size:44px;font-weight:800;margin:4px 0 2px;font-variant-numeric:tabular-nums}
   .verdict .sub{font-size:12px;color:var(--muted)}
 
-  /* Gauge */
   .gauge{height:10px;border-radius:6px;background:var(--panel2);margin:14px 0 6px;position:relative;overflow:hidden}
   .gauge .fill{height:100%;border-radius:6px;transition:width .25s ease, background .25s}
   .gauge-marks{position:relative;height:16px;font-size:10px;color:var(--muted)}
   .gauge-marks span{position:absolute;transform:translateX(-50%)}
   .tick{position:absolute;top:0;width:1px;height:10px;background:rgba(255,255,255,.25)}
 
-  /* Results */
   .results{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-  .res{
-    background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px;
-  }
+  .res{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px}
   .res .lab{font-size:11px;color:var(--muted);margin-bottom:4px}
   .res .val{font-size:19px;font-weight:700;font-variant-numeric:tabular-nums}
-  .res .val small{font-size:12px;color:var(--muted);font-weight:500}
   .res.gain .val{color:var(--green)}
   .res.loss .val{color:var(--red)}
   .res.full{grid-column:1 / -1;display:flex;align-items:center;justify-content:space-between;gap:12px}
   .res.full .val{color:var(--gold);font-size:22px}
-  .apply{
-    border:none;background:var(--gold);color:#1A150A;font-weight:800;font-size:13px;
-    border-radius:9px;padding:10px 16px;cursor:pointer;flex:none;
-  }
+  .apply{border:none;background:var(--gold);color:#1A150A;font-weight:800;font-size:13px;border-radius:9px;padding:10px 16px;cursor:pointer;flex:none;white-space:nowrap}
   .apply:active{transform:scale(.97)}
+  .apply.ghost{background:var(--panel2);color:var(--gold);border:1px solid var(--gold)}
+  .apply.small{padding:8px 12px;font-size:12px}
+  .apply:disabled{opacity:.5;cursor:default}
 
-  /* Ladder */
   .ladder{display:flex;flex-direction:column;gap:0;margin-top:4px}
   .rung{display:flex;align-items:center;gap:10px;padding:9px 0}
   .rung .dot{width:10px;height:10px;border-radius:50%;flex:none}
@@ -145,20 +109,79 @@
   .rr-txt{font-size:13px;font-weight:700;font-variant-numeric:tabular-nums}
 
   .note{font-size:11px;color:var(--muted);line-height:1.5;margin-top:6px}
+  .note.warn-note{color:var(--orange)}
   .rules{font-size:12px;color:var(--muted);line-height:1.7}
   .rules b{color:var(--txt)}
+
+  .live-row{display:flex;align-items:center;gap:8px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:8px}
+  .live-row .dot-live{width:7px;height:7px;border-radius:50%;background:var(--muted);flex:none}
+  .live-row .dot-live.on{background:var(--green);box-shadow:0 0 0 3px rgba(61,214,140,.2)}
+  .live-row .txt{font-size:12px;color:var(--muted);flex:1}
+  .live-row .txt b{color:var(--txt);font-variant-numeric:tabular-nums}
+  .refresh-btn{border:1px solid var(--line);background:transparent;color:var(--gold);font-size:12px;font-weight:700;border-radius:8px;padding:7px 10px;cursor:pointer;flex:none}
+  .refresh-btn:disabled{opacity:.5}
+
+  select optgroup{color:var(--muted);font-style:normal;font-weight:700}
+  select option{color:var(--txt);background:var(--panel2)}
 </style>
 </head>
 <body>
 <div class="wrap">
 
   <header>
-    <div class="logo">Au</div>
+    <div class="logo" id="assetBadge">Au</div>
     <div>
-      <h1>Calculateur de risque XAUUSD</h1>
-      <p>RaiseFX · 1 lot = 100 onces · compte en €</p>
+      <h1>Calculateur de risque multi-actifs</h1>
+      <p>RaiseFX · cours en direct · compte en €</p>
     </div>
   </header>
+
+  <!-- INSTRUMENT -->
+  <div class="card">
+    <h2>Instrument</h2>
+    <div class="field">
+      <label>Actif</label>
+      <select id="asset">
+        <optgroup label="Métaux">
+          <option value="XAUUSD" selected>Or (XAU/USD)</option>
+        </optgroup>
+        <optgroup label="Forex — paires majeures">
+          <option value="EURUSD">EUR/USD</option>
+          <option value="GBPUSD">GBP/USD</option>
+          <option value="USDJPY">USD/JPY</option>
+          <option value="USDCHF">USD/CHF</option>
+          <option value="USDCAD">USD/CAD</option>
+          <option value="AUDUSD">AUD/USD</option>
+          <option value="NZDUSD">NZD/USD</option>
+        </optgroup>
+        <optgroup label="Crypto">
+          <option value="BTCUSD">Bitcoin (BTC/USD)</option>
+        </optgroup>
+        <optgroup label="Indices">
+          <option value="GER40">DAX (GER40)</option>
+          <option value="US30">Dow Jones (US30)</option>
+        </optgroup>
+      </select>
+    </div>
+
+    <div class="grid2" style="margin-top:10px">
+      <div class="field">
+        <label id="lotSizeLabel">Onces par lot</label>
+        <input type="text" id="contractSize" value="100" inputmode="decimal" autocomplete="off">
+      </div>
+      <div class="field">
+        <label>Devise de cotation</label>
+        <input type="text" id="quoteCcy" value="USD" disabled style="opacity:.7">
+      </div>
+    </div>
+    <div class="note warn-note" id="specNote">Standard XAUUSD : 1 lot = 100 onces. Vérifie toujours la spec du contrat dans MT5/RaiseFX.</div>
+
+    <div class="live-row">
+      <div class="dot-live" id="liveDot"></div>
+      <div class="txt" id="liveTxt">Cours non récupéré</div>
+      <button class="refresh-btn" id="btnRefresh">🔄 Cours en direct</button>
+    </div>
+  </div>
 
   <!-- COMPTE -->
   <div class="card">
@@ -166,16 +189,16 @@
     <div class="grid2">
       <div class="field">
         <label>Capital <span class="unit">€</span></label>
-        <input type="number" id="capital" value="319.18" step="0.01" inputmode="decimal">
+        <input type="text" id="capital" value="319.18" inputmode="decimal" autocomplete="off">
       </div>
-      <div class="field">
-        <label>Taux EUR/USD</label>
-        <input type="number" id="rate" value="1.17" step="0.0001" inputmode="decimal">
+      <div class="field" id="fxRow">
+        <label id="fxLabel">Taux EUR/USD</label>
+        <input type="text" id="rate" value="1.17" inputmode="decimal" autocomplete="off">
       </div>
     </div>
     <div class="field" style="margin-top:10px">
       <label>Risque max par trade <span class="unit">%</span></label>
-      <input type="number" id="riskPct" value="2" step="0.1" inputmode="decimal">
+      <input type="text" id="riskPct" value="2" inputmode="decimal" autocomplete="off">
       <div class="chips">
         <button data-r="0.5">0,5 %</button>
         <button data-r="1">1 %</button>
@@ -197,21 +220,21 @@
     </div>
     <div class="grid3">
       <div class="field">
-        <label>Entrée <span class="unit">$</span></label>
-        <input type="number" id="entry" value="4144" step="0.01" inputmode="decimal">
+        <label>Entrée</label>
+        <input type="text" id="entry" value="4144" inputmode="decimal" autocomplete="off">
       </div>
       <div class="field">
-        <label>Stop Loss <span class="unit">$</span></label>
-        <input type="number" id="sl" value="4152" step="0.01" inputmode="decimal">
+        <label>Stop Loss</label>
+        <input type="text" id="sl" value="4152" inputmode="decimal" autocomplete="off">
       </div>
       <div class="field">
-        <label>Take Profit <span class="unit">$</span></label>
-        <input type="number" id="tp" value="4134" step="0.01" inputmode="decimal">
+        <label>Take Profit</label>
+        <input type="text" id="tp" value="4134" inputmode="decimal" autocomplete="off">
       </div>
     </div>
     <div class="field" style="margin-top:10px">
       <label>Lot</label>
-      <input type="number" id="lot" value="0.01" step="0.01" min="0" inputmode="decimal">
+      <input type="text" id="lot" value="0.01" inputmode="decimal" autocomplete="off">
     </div>
   </div>
 
@@ -250,12 +273,12 @@
       <div class="res loss">
         <div class="lab">❌ le Stop Loss — je perds</div>
         <div class="val" id="lossEur">–0,00 €</div>
-        <div class="lab" id="lossUsd" style="margin-top:2px">–0,00 $</div>
+        <div class="lab" id="lossUsd" style="margin-top:2px">–0,00</div>
       </div>
       <div class="res gain">
         <div class="lab">✅ le Take Profit — je gagne</div>
         <div class="val" id="gainEur">+0,00 €</div>
-        <div class="lab" id="gainUsd" style="margin-top:2px">+0,00 $</div>
+        <div class="lab" id="gainUsd" style="margin-top:2px">+0,00</div>
       </div>
       <div class="res">
         <div class="lab">Risque max autorisé</div>
@@ -286,7 +309,7 @@
       Risque normal : <b>2 % max</b> par trade<br>
       Risque exceptionnel : <b>3 % max</b><br>
       Perte journalière : <b>4 % puis arrêt</b><br>
-      <span class="note">Hypothèse : 1 lot XAUUSD = 100 onces (0,01 lot = 1 once). Vérifie la spécification du contrat dans MT5/RaiseFX. Le trading comporte un risque de perte en capital.</span>
+      <span class="note">Les cours en direct proviennent de Yahoo Finance (données grand public, retard possible de quelques minutes). Les valeurs de contrat (onces, unités, valeur par point) sont des standards de marché à confirmer avec RaiseFX/MT5. Le trading comporte un risque de perte en capital.</span>
     </div>
   </div>
 
@@ -295,26 +318,130 @@
 <script>
   const $ = id => document.getElementById(id);
   let side = 'SELL';
+  let livePrice = null;
+
+  // --- Spécifications par instrument ---
+  // yahoo   : symbole Yahoo Finance pour le cours de l'actif
+  // size    : taille de contrat par lot standard (onces / unités / BTC / pts)
+  // sizeLbl : libellé du champ "taille de contrat"
+  // quote   : devise de cotation du résultat brut (avant conversion vers €)
+  // fxYahoo : symbole Yahoo Finance EUR/X à utiliser pour convertir vers €  (null si quote = EUR)
+  // note    : rappel affiché sous les champs
+  const SPECS = {
+    XAUUSD: { yahoo:'XAUUSD=X', size:100, sizeLbl:'Onces par lot', quote:'USD', fxYahoo:'EURUSD=X', badge:'Au',
+      note:'Standard XAUUSD : 1 lot = 100 onces. Vérifie toujours la spec du contrat dans MT5/RaiseFX.' },
+    EURUSD: { yahoo:'EURUSD=X', size:100000, sizeLbl:'Unités par lot', quote:'USD', fxYahoo:null, badge:'€$',
+      note:'Standard Forex : 1 lot = 100 000 unités de la devise de base (EUR). Cotation déjà en USD, conversion directe.' },
+    GBPUSD: { yahoo:'GBPUSD=X', size:100000, sizeLbl:'Unités par lot', quote:'USD', fxYahoo:'EURUSD=X', badge:'£$',
+      note:'Standard Forex : 1 lot = 100 000 unités (GBP). Résultat en USD, converti en € via EUR/USD.' },
+    USDJPY: { yahoo:'USDJPY=X', size:100000, sizeLbl:'Unités par lot', quote:'JPY', fxYahoo:'EURJPY=X', badge:'$¥',
+      note:'Standard Forex : 1 lot = 100 000 unités (USD). Résultat en JPY, converti en € via EUR/JPY.' },
+    USDCHF: { yahoo:'USDCHF=X', size:100000, sizeLbl:'Unités par lot', quote:'CHF', fxYahoo:'EURCHF=X', badge:'$₣',
+      note:'Standard Forex : 1 lot = 100 000 unités (USD). Résultat en CHF, converti en € via EUR/CHF.' },
+    USDCAD: { yahoo:'USDCAD=X', size:100000, sizeLbl:'Unités par lot', quote:'CAD', fxYahoo:'EURCAD=X', badge:'$C',
+      note:'Standard Forex : 1 lot = 100 000 unités (USD). Résultat en CAD, converti en € via EUR/CAD.' },
+    AUDUSD: { yahoo:'AUDUSD=X', size:100000, sizeLbl:'Unités par lot', quote:'USD', fxYahoo:'EURUSD=X', badge:'A$',
+      note:'Standard Forex : 1 lot = 100 000 unités (AUD). Résultat en USD, converti en € via EUR/USD.' },
+    NZDUSD: { yahoo:'NZDUSD=X', size:100000, sizeLbl:'Unités par lot', quote:'USD', fxYahoo:'EURUSD=X', badge:'N$',
+      note:'Standard Forex : 1 lot = 100 000 unités (NZD). Résultat en USD, converti en € via EUR/USD.' },
+    BTCUSD: { yahoo:'BTC-USD', size:1, sizeLbl:'BTC par lot', quote:'USD', fxYahoo:'EURUSD=X', badge:'₿',
+      note:'⚠️ La taille de lot crypto varie fortement selon le broker (1 lot = 1 BTC ici par défaut). Vérifie la spec exacte RaiseFX/MT5 et corrige le champ si besoin.' },
+    GER40: { yahoo:'^GDAXI', size:1, sizeLbl:'Valeur par point (€) / lot', quote:'EUR', fxYahoo:null, badge:'DAX',
+      note:'⚠️ La valeur par point d\u2019un lot d\u2019indice dépend entièrement du broker. Vérifie la spec exacte RaiseFX/MT5 et corrige le champ si besoin.' },
+    US30: { yahoo:'^DJI', size:1, sizeLbl:'Valeur par point ($) / lot', quote:'USD', fxYahoo:'EURUSD=X', badge:'DOW',
+      note:'⚠️ La valeur par point d\u2019un lot d\u2019indice dépend entièrement du broker. Vérifie la spec exacte RaiseFX/MT5 et corrige le champ si besoin.' },
+  };
 
   const fmtEur = n => n.toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2}) + ' €';
-  const fmtUsd = n => n.toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2}) + ' $';
+  const fmtNum = (n,d=2) => n.toLocaleString('fr-FR',{minimumFractionDigits:d,maximumFractionDigits:d});
   const fmtPct = n => n.toLocaleString('fr-FR',{minimumFractionDigits:1,maximumFractionDigits:1}) + ' %';
-
   function floorLot(x){ return Math.max(0, Math.floor(x*100)/100); }
+  function num(id){ const raw=($(id).value||'').replace(',', '.').trim(); const v=parseFloat(raw); return isNaN(v)?0:v; }
+
+  function currentSpec(){ return SPECS[$('asset').value]; }
+
+  function applyAssetUI(){
+    const spec = currentSpec();
+    $('assetBadge').textContent = spec.badge;
+    $('lotSizeLabel').textContent = spec.sizeLbl;
+    $('contractSize').value = spec.size;
+    $('quoteCcy').value = spec.quote;
+    $('specNote').textContent = spec.note;
+
+    if (spec.quote === 'EUR'){
+      $('fxRow').style.display = 'none';
+      $('rate').value = '1';
+    } else {
+      $('fxRow').style.display = '';
+      $('fxLabel').textContent = 'Taux EUR/' + spec.quote;
+    }
+    $('liveTxt').textContent = 'Cours non récupéré';
+    $('liveDot').classList.remove('on');
+    livePrice = null;
+  }
+
+  // --- Récupération de cours en direct (Yahoo Finance, avec proxy de secours) ---
+  async function fetchYahoo(symbol){
+    const direct = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}?interval=1d&range=1d`;
+    const attempts = [
+      direct,
+      direct.replace('query1', 'query2'),
+      'https://api.allorigins.win/raw?url=' + encodeURIComponent(direct)
+    ];
+    for (const url of attempts){
+      try{
+        const res = await fetch(url, { cache:'no-store' });
+        if (!res.ok) continue;
+        const data = await res.json();
+        const price = data && data.chart && data.chart.result && data.chart.result[0] && data.chart.result[0].meta
+          ? data.chart.result[0].meta.regularMarketPrice : null;
+        if (price) return price;
+      } catch(e){ /* on tente l'URL suivante */ }
+    }
+    return null;
+  }
+
+  async function refreshLive(){
+    const btn = $('btnRefresh');
+    btn.disabled = true; btn.textContent = '⏳ Récupération…';
+    $('liveTxt').textContent = 'Récupération du cours…';
+    const spec = currentSpec();
+
+    const price = await fetchYahoo(spec.yahoo);
+    let fxOk = true;
+    if (spec.fxYahoo){
+      const fx = await fetchYahoo(spec.fxYahoo);
+      if (fx) $('rate').value = fx.toFixed(4).replace('.', ',');
+      else fxOk = false;
+    }
+
+    if (price){
+      livePrice = price;
+      const now = new Date().toLocaleTimeString('fr-FR', {hour:'2-digit', minute:'2-digit'});
+      $('liveTxt').innerHTML = `Cours actuel : <b>${fmtNum(price, price<10?4:2)} ${spec.quote}</b> · maj ${now}` + (fxOk ? '' : ' <span style="color:var(--orange)">(taux de change non récupéré, saisis-le manuellement)</span>');
+      $('liveDot').classList.add('on');
+    } else {
+      $('liveTxt').innerHTML = '⚠️ Cours indisponible (réseau/CORS). Saisis les prix manuellement.';
+      $('liveDot').classList.remove('on');
+    }
+    btn.disabled = false; btn.textContent = '🔄 Cours en direct';
+    calc();
+  }
 
   function calc(){
-    const capital = parseFloat($('capital').value) || 0;
-    const rate    = parseFloat($('rate').value) || 1;
-    const riskPct = parseFloat($('riskPct').value) || 0;
-    const entry   = parseFloat($('entry').value) || 0;
-    const sl      = parseFloat($('sl').value) || 0;
-    const tp      = parseFloat($('tp').value) || 0;
-    const lot     = parseFloat($('lot').value) || 0;
+    const spec = currentSpec();
+    const contractSize = num('contractSize') || 0;
+    const capital = num('capital');
+    const rate    = spec.quote === 'EUR' ? 1 : (num('rate') || 1);
+    const riskPct = num('riskPct');
+    const entry   = num('entry');
+    const sl      = num('sl');
+    const tp      = num('tp');
+    const lot     = num('lot');
 
     const distSL = Math.abs(entry - sl);
     const distTP = Math.abs(tp - entry);
 
-    // Cohérence du sens
     let warn = '';
     if (entry && sl && tp){
       if (side==='BUY'  && !(sl < entry && tp > entry)) warn = '⚠️ En BUY, le SL doit être sous l\u2019entrée et le TP au-dessus.';
@@ -322,15 +449,14 @@
     }
 
     const maxRiskEur = capital * riskPct / 100;
-    const riskUsd = lot * 100 * distSL;          // 1 lot = 100 oz, 1$ de mouvement = 100$/lot
-    const riskEur = rate ? riskUsd / rate : 0;
-    const gainUsd = lot * 100 * distTP;
-    const gainEur = rate ? gainUsd / rate : 0;
+    const riskQuote = lot * contractSize * distSL;
+    const riskEur = rate ? riskQuote / rate : 0;
+    const gainQuote = lot * contractSize * distTP;
+    const gainEur = rate ? gainQuote / rate : 0;
     const riskRealPct = capital ? (riskEur / capital) * 100 : 0;
-    const lotMax = (distSL > 0 && rate) ? (maxRiskEur * rate) / (100 * distSL) : 0;
+    const lotMax = (distSL > 0 && rate && contractSize) ? (maxRiskEur * rate) / (contractSize * distSL) : 0;
     const rr = distSL > 0 ? distTP / distSL : 0;
 
-    // Verdict
     const v = $('verdict'), st = $('statusTxt');
     v.classList.remove('ok','warn','danger');
     if (riskRealPct <= riskPct + 0.001){ v.classList.add('ok'); st.textContent = '✅ RISQUE OK — trade autorisé'; }
@@ -338,7 +464,6 @@
     else { v.classList.add('danger'); st.textContent = '⛔ DANGER — réduis le lot'; }
 
     $('riskRealPct').textContent = fmtPct(riskRealPct);
-    // Gauge : échelle 0–6 %
     const w = Math.min(100, riskRealPct / 6 * 100);
     const gf = $('gaugeFill');
     gf.style.width = w + '%';
@@ -347,14 +472,14 @@
     $('riskPctEcho').textContent = riskPct.toLocaleString('fr-FR');
     $('lotMax').textContent = floorLot(lotMax).toFixed(2) + (floorLot(lotMax) < 0.01 ? ' (SL trop large pour ce capital)' : '');
 
+    const qDec = ['JPY'].includes(spec.quote) ? 2 : 2;
     $('lossEur').textContent = '–' + fmtEur(riskEur);
-    $('lossUsd').textContent = '–' + fmtUsd(riskUsd);
+    $('lossUsd').textContent = '–' + fmtNum(riskQuote, qDec) + ' ' + spec.quote;
     $('gainEur').textContent = '+' + fmtEur(gainEur);
-    $('gainUsd').textContent = '+' + fmtUsd(gainUsd);
+    $('gainUsd').textContent = '+' + fmtNum(gainQuote, qDec) + ' ' + spec.quote;
     $('maxRiskEur').textContent = fmtEur(maxRiskEur);
     $('capAfter').textContent = fmtEur(capital - riskEur);
 
-    // R:R
     $('rrTxt').textContent = 'R:R ' + (rr ? rr.toFixed(2) : '—');
     const total = 1 + rr;
     $('rrBar').innerHTML = '<div class="r" style="width:' + (100/total) + '%"></div><div class="g" style="width:' + (100*rr/total) + '%"></div>';
@@ -363,7 +488,7 @@
     else if (rr >= 2) note += 'Bon ratio : le gain potentiel vaut au moins 2× le risque.';
     $('rrNote').textContent = note;
 
-    // Échelle de prix
+    const priceDec = entry && entry < 10 ? 4 : 2;
     const items = [
       {lbl:'Take Profit', price:tp, color:'var(--green)', dist:distTP, sign:'+'},
       {lbl:'Entrée', price:entry, color:'var(--gold)', dist:0},
@@ -371,19 +496,21 @@
     ].sort((a,b)=>b.price-a.price);
 
     $('ladder').innerHTML = items.map((it,i)=>{
-      const d = it.dist ? `<span class="dist" style="color:${it.color}">${it.sign}${it.dist.toLocaleString('fr-FR',{maximumFractionDigits:2})} $ ${it.lbl==='Take Profit'?'· +'+fmtEur(gainEur):it.lbl==='Stop Loss'?'· –'+fmtEur(riskEur):''}</span>` : '<span class="dist">' + side + ' ici</span>';
+      const d = it.dist ? `<span class="dist" style="color:${it.color}">${it.sign}${fmtNum(it.dist,priceDec)} ${it.lbl==='Take Profit'?'· +'+fmtEur(gainEur):it.lbl==='Stop Loss'?'· –'+fmtEur(riskEur):''}</span>` : '<span class="dist">' + side + ' ici</span>';
       return (i>0?'<div class="connector"></div>':'') +
         `<div class="rung"><div class="dot" style="background:${it.color}"></div>
          <div class="lbl">${it.lbl}</div>
-         <div class="price">${it.price.toLocaleString('fr-FR',{maximumFractionDigits:2})}</div>${d}</div>`;
+         <div class="price">${fmtNum(it.price,priceDec)}</div>${d}</div>`;
     }).join('');
   }
 
-  // Événements
-  ['capital','rate','riskPct','entry','sl','tp','lot'].forEach(id => $(id).addEventListener('input', ()=>{
-    if(id==='riskPct') document.querySelectorAll('.chips button').forEach(b=>b.classList.toggle('active', parseFloat(b.dataset.r)===parseFloat($('riskPct').value)));
-    calc();
-  }));
+  ['capital','rate','riskPct','entry','sl','tp','lot','contractSize'].forEach(id => {
+    $(id).addEventListener('input', ()=>{
+      if(id==='riskPct') document.querySelectorAll('.chips button').forEach(b=>b.classList.toggle('active', parseFloat(b.dataset.r)===num('riskPct')));
+      calc();
+    });
+    $(id).addEventListener('focus', function(){ this.select(); });
+  });
 
   document.querySelectorAll('.chips button').forEach(b => b.addEventListener('click', ()=>{
     $('riskPct').value = b.dataset.r;
@@ -396,12 +523,19 @@
   $('btnSell').addEventListener('click', ()=>{ side='SELL'; $('btnSell').classList.add('active'); $('btnBuy').classList.remove('active'); calc(); });
 
   $('applyLot').addEventListener('click', ()=>{
-    const capital = parseFloat($('capital').value)||0, rate = parseFloat($('rate').value)||1;
-    const riskPct = parseFloat($('riskPct').value)||0;
-    const distSL = Math.abs((parseFloat($('entry').value)||0)-(parseFloat($('sl').value)||0));
-    if(distSL>0){ $('lot').value = floorLot((capital*riskPct/100*rate)/(100*distSL)).toFixed(2); calc(); }
+    const spec = currentSpec();
+    const contractSize = num('contractSize') || 0;
+    const capital = num('capital');
+    const rate = spec.quote === 'EUR' ? 1 : (num('rate')||1);
+    const riskPct = num('riskPct');
+    const distSL = Math.abs(num('entry')-num('sl'));
+    if(distSL>0 && contractSize){ $('lot').value = floorLot((capital*riskPct/100*rate)/(contractSize*distSL)).toFixed(2); calc(); }
   });
 
+  $('asset').addEventListener('change', ()=>{ applyAssetUI(); calc(); });
+  $('btnRefresh').addEventListener('click', refreshLive);
+
+  applyAssetUI();
   calc();
 </script>
 </body>
